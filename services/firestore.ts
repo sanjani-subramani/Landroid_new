@@ -10,6 +10,7 @@ import {
   Timestamp,
   getDocs,
   updateDoc,
+  deleteDoc,
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 
@@ -149,6 +150,17 @@ export const updateParcelInFirestore = async (
     console.log('[Firestore] Parcel updated:', parcelId);
   } catch (e: any) {
     console.error('[Firestore] updateParcelInFirestore error:', e?.message ?? e);
+    throw e;
+  }
+};
+
+export const deleteParcelFromFirestore = async (parcelId: string): Promise<void> => {
+  try {
+    const ref = doc(db, 'parcels', parcelId);
+    await deleteDoc(ref);
+    console.log('[Firestore] Parcel deleted:', parcelId);
+  } catch (e: any) {
+    console.error('[Firestore] deleteParcelFromFirestore error:', e?.message ?? e);
     throw e;
   }
 };

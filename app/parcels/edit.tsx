@@ -21,13 +21,14 @@ export default function EditParcelScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { getParcelById, updateParcel } = useParcels();
+  const { getParcelById, updateParcel, deleteParcel } = useParcels();
 
   const [name, setName]         = useState('');
   const [area, setArea]         = useState('');
   const [ownerId, setOwnerId]   = useState('');
   const [status, setStatus]     = useState<'healthy' | 'at-risk' | 'unknown'>('unknown');
   const [loading, setLoading]   = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [notFound, setNotFound] = useState(false);
 
   // Populate form with existing parcel data
@@ -74,13 +75,37 @@ export default function EditParcelScreen() {
   const handleDelete = () => {
     Alert.alert(
       'Delete Parcel',
-      'This action cannot be undone. Are you sure you want to delete this parcel?',
+      `Are you sure you want to permanently delete "${name}"? This cannot be undone.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Delete',
           style: 'destructive',
-          onPress: () => Alert.alert('Coming Soon', 'Parcel deletion will be available in the next release.'),
+          onPress: () => {
+            // Second confirmation for safety
+            Alert.alert(
+              'Confirm Delete',
+              'This will permanently remove the parcel and all its data from the system.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Yes, Delete It',
+                  style: 'destructive',
+                  onPress: async () => {
+                    setDeleting(true);
+                    try {
+                      await deleteParcel(id);
+                      // Navigate back to parcel list — parcel no longer exists
+                      router.replace('/parcels' as any);
+                    } catch (e: any) {
+                      setDeleting(false);
+                      Alert.alert('Error', `Could not delete parcel: ${e?.message ?? 'Unknown error'}`);
+                    }
+                  },
+                },
+              ]
+            );
+          },
         },
       ]
     );
@@ -224,9 +249,17 @@ export default function EditParcelScreen() {
 
         {/* ─── Danger Zone ─────────────────────────────────────────── */}
         <Text style={[styles.sectionLabel, { marginTop: 28, color: '#EF4444' }]}>Danger Zone</Text>
-        <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-          <Ionicons name="trash-outline" size={18} color="#EF4444" />
-          <Text style={styles.deleteBtnText}>Delete this Parcel</Text>
+        <TouchableOpacity
+          style={[styles.deleteBtn, deleting && { opacity: 0.5 }]}
+          onPress={handleDelete}
+          disabled={deleting}
+        >
+          {deleting
+            ? <ActivityIndicator color="#EF4444" size="small" />
+            : <>
+                <Ionicons name="trash-outline" size={18} color="#EF4444" />
+                <Text style={styles.deleteBtnText}>Delete this Parcel</Text>
+              </>}
         </TouchableOpacity>
 
       </ScrollView>

@@ -3,6 +3,7 @@ import {
   subscribeToParcels,
   addParcelToFirestore,
   updateParcelInFirestore,
+  deleteParcelFromFirestore,
   seedInitialParcels,
   ParcelData,
 } from '../services/firestore';
@@ -22,6 +23,7 @@ interface ParcelContextType {
   isLoading: boolean;
   addParcel: (parcel: Omit<Parcel, 'id' | 'status' | 'lastUpdated'>) => Promise<void>;
   updateParcel: (id: string, updates: Partial<Omit<Parcel, 'id'>>) => Promise<void>;
+  deleteParcel: (id: string) => Promise<void>;
   getParcelsByOwner: (ownerId: string) => Parcel[];
   getParcelById: (id: string) => Parcel | undefined;
 }
@@ -81,7 +83,11 @@ export const ParcelProvider = ({ children }: { children: React.ReactNode }) => {
 
   const updateParcel = async (id: string, updates: Partial<Omit<Parcel, 'id'>>) => {
     await updateParcelInFirestore(id, updates);
-    // Real-time listener will sync the updated data automatically
+  };
+
+  const deleteParcel = async (id: string) => {
+    await deleteParcelFromFirestore(id);
+    // Real-time listener removes it from state automatically
   };
 
   const getParcelsByOwner = (ownerId: string) =>
@@ -91,7 +97,7 @@ export const ParcelProvider = ({ children }: { children: React.ReactNode }) => {
     parcels.find((p) => p.id === id);
 
   return (
-    <ParcelContext.Provider value={{ parcels, isLoading, addParcel, updateParcel, getParcelsByOwner, getParcelById }}>
+    <ParcelContext.Provider value={{ parcels, isLoading, addParcel, updateParcel, deleteParcel, getParcelsByOwner, getParcelById }}>
       {children}
     </ParcelContext.Provider>
   );
