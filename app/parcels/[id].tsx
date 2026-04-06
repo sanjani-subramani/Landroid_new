@@ -290,7 +290,7 @@ export default function ParcelDetailScreen() {
 
         <TouchableOpacity style={styles.reportButton}>
           <Text style={styles.reportButtonText}>Download Digital Deed</Text>
-          <Ionicons name="document-text-outline" size={18} color="#1a1d2e" />
+          <Ionicons name="document-text-outline" size={18} color="#fff" />
         </TouchableOpacity>
 
       </ScrollView>

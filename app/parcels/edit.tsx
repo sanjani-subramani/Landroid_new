@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
-  ScrollView, Alert, ActivityIndicator, Switch,
+  ScrollView, Alert, ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
 import { useParcels } from '../../context/ParcelContext';
 
 const STATUS_OPTIONS: Array<'healthy' | 'at-risk' | 'unknown'> = ['healthy', 'at-risk', 'unknown'];
@@ -28,7 +27,6 @@ export default function EditParcelScreen() {
   const [area, setArea]         = useState('');
   const [ownerId, setOwnerId]   = useState('');
   const [status, setStatus]     = useState<'healthy' | 'at-risk' | 'unknown'>('unknown');
-  const [resetBoundary, setResetBoundary] = useState(false);
   const [loading, setLoading]   = useState(false);
   const [notFound, setNotFound] = useState(false);
 
@@ -59,13 +57,6 @@ export default function EditParcelScreen() {
         ownerId: ownerId.trim() || null,
         status,
       };
-
-      // If consultant chose to reset the boundary — re-use the demo boundary file
-      // (in production this would accept a GeoJSON upload)
-      if (resetBoundary) {
-        const demoBoundary = require('../../data/Boundary.json').features[0];
-        updates.boundary = demoBoundary;
-      }
 
       await updateParcel(id, updates);
 
@@ -201,35 +192,21 @@ export default function EditParcelScreen() {
 
         {/* ─── Boundary ────────────────────────────────────────────── */}
         <Text style={[styles.sectionLabel, { marginTop: 28 }]}>Geospatial Boundary</Text>
-        <BlurView intensity={20} tint="dark" style={styles.boundaryCard}>
-          <View style={styles.boundaryRow}>
-            <View style={styles.boundaryIcon}>
-              <Ionicons name="map-outline" size={22} color="#4CAF50" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.boundaryTitle}>Reset to Demo Boundary</Text>
-              <Text style={styles.boundaryDesc}>
-                Re-applies the Kallapuram GeoJSON boundary file.
-                {'\n'}(Live boundary upload coming in v2.)
-              </Text>
-            </View>
-            <Switch
-              value={resetBoundary}
-              onValueChange={setResetBoundary}
-              trackColor={{ false: 'rgba(255,255,255,0.1)', true: '#4CAF5044' }}
-              thumbColor={resetBoundary ? '#4CAF50' : 'rgba(255,255,255,0.4)'}
-            />
+        <TouchableOpacity
+          style={styles.boundaryBtn}
+          onPress={() => router.push({ pathname: '/parcels/edit-boundary' as any, params: { id } })}
+        >
+          <View style={styles.boundaryIcon}>
+            <Ionicons name="map" size={22} color="#4CAF50" />
           </View>
-
-          {resetBoundary && (
-            <View style={styles.warningBanner}>
-              <Ionicons name="warning-outline" size={14} color="#FFC107" />
-              <Text style={styles.warningText}>
-                The existing boundary will be replaced on save.
-              </Text>
-            </View>
-          )}
-        </BlurView>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.boundaryTitle}>Edit Boundary on Map</Text>
+            <Text style={styles.boundaryDesc}>
+              Drag polygon vertices interactively on a satellite view
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.3)" />
+        </TouchableOpacity>
 
         {/* ─── Save Button ─────────────────────────────────────────── */}
         <TouchableOpacity
@@ -284,13 +261,10 @@ const styles = StyleSheet.create({
   statusDot:      { width: 7, height: 7, borderRadius: 4 },
   statusText:     { fontSize: 10, fontWeight: '800', letterSpacing: 1 },
 
-  boundaryCard:   { borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', padding: 20 },
-  boundaryRow:    { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  boundaryBtn:    { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(76,175,80,0.06)', borderRadius: 24, padding: 20, borderWidth: 1, borderColor: 'rgba(76,175,80,0.2)', gap: 14 },
   boundaryIcon:   { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(76,175,80,0.12)', justifyContent: 'center', alignItems: 'center' },
   boundaryTitle:  { fontSize: 15, fontWeight: '700', color: '#fff', marginBottom: 4 },
   boundaryDesc:   { fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 18 },
-  warningBanner:  { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, backgroundColor: 'rgba(255,193,7,0.08)', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: 'rgba(255,193,7,0.2)' },
-  warningText:    { fontSize: 12, color: '#FFC107', flex: 1 },
 
   primaryBtn:     { marginTop: 28, backgroundColor: '#fff', height: 60, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   primaryBtnText: { color: '#000', fontWeight: '800', fontSize: 16 },
