@@ -13,9 +13,20 @@ export default function ParcelListScreen() {
   const { parcels, isLoading } = useParcels();
   const { user, profile } = useAuth();
 
+  const normalize = (id: string | null | undefined) => id ? id.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() : '';
+
   const filteredParcels = profile?.role === 'landowner' 
-    ? parcels.filter(p => p.ownerId === user?.uid)
+    ? parcels.filter(p => normalize(p.ownerId) === normalize(user?.uid))
     : parcels;
+
+  console.log("PARCEL LIST DEBUG:", {
+    role: profile?.role,
+    userUid: user?.uid,
+    normalizedUser: normalize(user?.uid),
+    totalParcels: parcels.length,
+    filteredCount: filteredParcels.length,
+    sampleParcelOwner: parcels[0] ? normalize(parcels[0].ownerId) : 'none'
+  });
 
   const renderParcelCard = ({ item }: { item: Parcel }) => (
     <TouchableOpacity 

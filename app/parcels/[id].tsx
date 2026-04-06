@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import MapComponent from '../../components/MapComponent';
 import { fetchSoilGridsData } from '../../services/api';
-import { calculateCentroid, convertBoundaryToWGS84, Point } from '../../utils/geo';
+import { calculateCentroid, convertBoundaryToWGS84, calculateAreaSqM, sqMToAcres, Point } from '../../utils/geo';
 import { useParcels } from '../../context/ParcelContext';
 
 export default function ParcelDetailScreen() {
@@ -21,6 +21,7 @@ export default function ParcelDetailScreen() {
   const [centroid, setCentroid] = useState<Point | null>(null);
   const [soilData, setSoilData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [computedArea, setComputedArea] = useState<number | null>(null);
 
   useEffect(() => {
     const data = getParcelById(id as string);
@@ -38,6 +39,12 @@ export default function ParcelDetailScreen() {
           const computedCentroid = calculateCentroid(polyCoords);
           setCentroid(computedCentroid);
           
+          // Calculate Area from UTM coordinates
+          const type = data.boundary.geometry.type;
+          const utmCoords = type === 'Polygon' ? data.boundary.geometry.coordinates[0] : data.boundary.geometry.coordinates;
+          const areaSqM = calculateAreaSqM(utmCoords);
+          setComputedArea(sqMToAcres(areaSqM));
+
           // Fetch Soil Data
           fetchSoilGridsData(computedCentroid).then(res => {
             setSoilData(res);
@@ -94,7 +101,11 @@ export default function ParcelDetailScreen() {
         {/* Map Section */}
         <View style={styles.mapContainer}>
           {boundary && centroid ? (
-            <MapComponent boundaryFeature={boundary} centroid={centroid} />
+            <MapComponent 
+              boundaryFeature={boundary} 
+              centroid={centroid} 
+              status={parcel.status}
+            />
           ) : (
             <View style={styles.mapPlaceholder}><Text style={{color: '#fff'}}>Rendering Map...</Text></View>
           )}
@@ -109,8 +120,10 @@ export default function ParcelDetailScreen() {
               </Text>
            </BlurView>
            <BlurView intensity={20} tint="dark" style={styles.statCard}>
-              <Text style={styles.statLabel}>AREA</Text>
-              <Text style={styles.statValue}>{parcel.area} AC</Text>
+              <Text style={styles.statLabel}>CALCULATED AREA</Text>
+              <Text style={styles.statValue}>
+                {computedArea ? computedArea.toFixed(2) : parcel.area} AC
+              </Text>
            </BlurView>
         </View>
 
@@ -186,7 +199,7 @@ const styles = StyleSheet.create({
   analyticsValue: { fontSize: 16, fontWeight: '700', color: '#4CAF50' },
   divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginVertical: 16 },
   reportButton: { backgroundColor: '#fff', height: 56, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 10 },
-  reportButtonText: { color: 'rgba(255,255,255,0.6)', fontWeight: '600', fontSize: 14 },
+  reportButtonText: { color: '#1a1d2e', fontWeight: '800', fontSize: 14 },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   textButton: { color: '#4CAF50', fontSize: 13, fontWeight: '700' },
   primaryButton: { 

@@ -59,7 +59,7 @@ export default function LoginScreen() {
     try {
       await confirmOTP(confirmResult, code);
     } catch (e: any) {
-      Alert.alert('Error', 'Invalid verification code.');
+      Alert.alert('Error', e.message || 'Invalid verification code.');
     }
     setLoading(false);
   };

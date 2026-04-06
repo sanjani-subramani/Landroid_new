@@ -1,12 +1,17 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import * as SecureStore from 'expo-secure-store';
+import {
+  subscribeToParcels,
+  addParcelToFirestore,
+  seedInitialParcels,
+  ParcelData,
+} from '../services/firestore';
 
 export interface Parcel {
   id: string;
   name: string;
-  ownerId: string | null; // null if unassigned
-  boundary: any; // GeoJSON Feature
-  area: number; // in acres
+  ownerId: string | null;
+  boundary: any;
+  area: number;
   status: 'healthy' | 'at-risk' | 'unknown';
   lastUpdated: string;
 }
@@ -21,19 +26,17 @@ interface ParcelContextType {
 
 const ParcelContext = createContext<ParcelContextType>({} as ParcelContextType);
 
-const PARCELS_STORAGE_KEY = 'landroid_parcels';
-
-// Initial Seed Data (from Boundary.geojson)
-const initialSeed: Parcel[] = [
+// Seed data: pre-assigned to the demo landowner
+const SEED_PARCELS: ParcelData[] = [
   {
     id: 'parcel-001',
     name: 'Kallapuram Actual',
-    ownerId: 'demo-+2222222222', // Pre-assigned to demo landowner
+    ownerId: 'demo-+2222222222',
     boundary: require('../data/Boundary.json').features[0],
     area: 4.2,
     status: 'healthy',
     lastUpdated: new Date().toISOString(),
-  }
+  },
 ];
 
 export const ParcelProvider = ({ children }: { children: React.ReactNode }) => {
@@ -41,44 +44,44 @@ export const ParcelProvider = ({ children }: { children: React.ReactNode }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const loadParcels = async () => {
-      try {
-        const stored = await SecureStore.getItemAsync(PARCELS_STORAGE_KEY);
-        if (stored) {
-          setParcels(JSON.parse(stored));
-        } else {
-          // Initialize with seed data if first time
-          setParcels(initialSeed);
-          await SecureStore.setItemAsync(PARCELS_STORAGE_KEY, JSON.stringify(initialSeed));
-        }
-      } catch (e) {
-        console.error("Failed to load parcels", e);
-      } finally {
+    let unsubscribe: (() => void) | null = null;
+
+    const init = async () => {
+      // Seed Firestore if it's empty (first-time setup)
+      await seedInitialParcels(SEED_PARCELS);
+
+      // Subscribe to real-time Firestore updates
+      unsubscribe = subscribeToParcels((firestoreParcels) => {
+        setParcels(firestoreParcels as Parcel[]);
         setIsLoading(false);
-      }
+        console.log(`[Parcels] Loaded ${firestoreParcels.length} parcels from Firestore.`);
+      });
     };
-    loadParcels();
+
+    init().catch((e) => {
+      console.error('[Parcels] Init error:', e);
+      setIsLoading(false);
+    });
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
   }, []);
 
   const addParcel = async (newParcelData: Omit<Parcel, 'id' | 'status' | 'lastUpdated'>) => {
-    const newParcel: Parcel = {
+    await addParcelToFirestore({
       ...newParcelData,
-      id: `parcel-${Date.now()}`,
       status: 'unknown',
       lastUpdated: new Date().toISOString(),
-    };
-    const updatedParcels = [...parcels, newParcel];
-    setParcels(updatedParcels);
-    await SecureStore.setItemAsync(PARCELS_STORAGE_KEY, JSON.stringify(updatedParcels));
+    });
+    // No need to manually update state — the real-time listener handles it
   };
 
-  const getParcelsByOwner = (ownerId: string) => {
-    return parcels.filter(p => p.ownerId === ownerId);
-  };
+  const getParcelsByOwner = (ownerId: string) =>
+    parcels.filter((p) => p.ownerId === ownerId);
 
-  const getParcelById = (id: string) => {
-    return parcels.find(p => p.id === id);
-  };
+  const getParcelById = (id: string) =>
+    parcels.find((p) => p.id === id);
 
   return (
     <ParcelContext.Provider value={{ parcels, isLoading, addParcel, getParcelsByOwner, getParcelById }}>

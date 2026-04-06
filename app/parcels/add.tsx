@@ -16,7 +16,7 @@ export default function AddParcelScreen() {
   
   const [name, setName] = useState('');
   const [area, setArea] = useState('');
-  const [ownerId, setOwnerId] = useState('demo-user-id-landowner'); // Default to demo landowner
+  const [ownerId, setOwnerId] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSave = async () => {
@@ -36,8 +36,9 @@ export default function AddParcelScreen() {
       Alert.alert('Success', 'Parcel created successfully!', [
         { text: 'OK', onPress: () => router.replace('/parcels') }
       ]);
-    } catch (e) {
-      Alert.alert('Error', 'Could not save parcel.');
+    } catch (e: any) {
+      console.error('[AddParcel] Save failed:', e?.message ?? e);
+      Alert.alert('Error', `Could not save parcel: ${e?.message ?? 'Unknown error'}`);
     } finally {
       setLoading(false);
     }
@@ -100,7 +101,7 @@ export default function AddParcelScreen() {
              <Text style={styles.inputLabel}>Landowner ID / Phone</Text>
              <TextInput 
                style={styles.input}
-               placeholder="demo-user-id-landowner"
+               placeholder="demo-+2222222222"
                placeholderTextColor="rgba(255,255,255,0.4)"
                value={ownerId}
                onChangeText={setOwnerId}

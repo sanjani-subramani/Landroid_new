@@ -58,3 +58,26 @@ export const calculateCentroid = (ring: number[][]): Point => {
     lat: (minLat + maxLat) / 2,
   };
 };
+
+/**
+ * Calculates the area of a polygon in square meters using the Shoelace formula.
+ * Assumes coordinates are in a projected system like UTM (EPSG:32643).
+ * @param coords Array of [x, y] coordinates
+ * @returns Area in square meters
+ */
+export const calculateAreaSqM = (coords: number[][]): number => {
+  let area = 0;
+  for (let i = 0; i < coords.length; i++) {
+    const j = (i + 1) % coords.length;
+    area += coords[i][0] * coords[j][1];
+    area -= coords[j][0] * coords[i][1];
+  }
+  return Math.abs(area) / 2.0;
+};
+
+/**
+ * Converts square meters to acres
+ */
+export const sqMToAcres = (sqm: number): number => {
+  return sqm / 4046.8564224;
+};
