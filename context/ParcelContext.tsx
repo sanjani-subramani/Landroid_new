@@ -28,7 +28,7 @@ const initialSeed: Parcel[] = [
   {
     id: 'parcel-001',
     name: 'Kallapuram Actual',
-    ownerId: 'demo-user-id-landowner', // Pre-assigned to demo landowner
+    ownerId: 'demo-+2222222222', // Pre-assigned to demo landowner
     boundary: require('../data/Boundary.json').features[0],
     area: 4.2,
     status: 'healthy',

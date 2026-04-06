@@ -88,7 +88,7 @@ export default function Dashboard() {
            </TouchableOpacity>
         )}
 
-        <TouchableOpacity style={styles.navCard}>
+        <TouchableOpacity style={styles.navCard} onPress={() => router.push('/parcels')}>
            <LinearGradient colors={['rgba(255,152,0,0.2)', 'rgba(255,152,0,0.05)']} style={styles.navGradient} start={{x:0, y:0}} end={{x:1, y:1}}>
               <View style={styles.navInfo}>
                  <Text style={styles.navTitle}>Market Insights</Text>
@@ -99,6 +99,34 @@ export default function Dashboard() {
               </View>
            </LinearGradient>
         </TouchableOpacity>
+
+        {/* Latest Alerts Section */}
+        <View style={styles.alertsHeader}>
+          <Text style={styles.sectionTitle}>Latest AI Alerts</Text>
+          <TouchableOpacity>
+            <Text style={styles.seeAllText}>See All</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.alertItem}>
+           <View style={[styles.alertIcon, { backgroundColor: 'rgba(239,68,68,0.1)' }]}>
+              <Ionicons name="warning-outline" size={20} color="#EF4444" />
+           </View>
+           <View style={styles.alertContent}>
+              <Text style={styles.alertTitle}>SOC Depletion Detected</Text>
+              <Text style={styles.alertTime}>2 hours ago • Kallapuram-01</Text>
+           </View>
+        </View>
+
+        <View style={styles.alertItem}>
+           <View style={[styles.alertIcon, { backgroundColor: 'rgba(76,175,80,0.1)' }]}>
+              <Ionicons name="trending-up-outline" size={20} color="#4CAF50" />
+           </View>
+           <View style={styles.alertContent}>
+              <Text style={styles.alertTitle}>Market Value Increase</Text>
+              <Text style={styles.alertTime}>1 day ago • Regional Average</Text>
+           </View>
+        </View>
 
       </ScrollView>
     </View>
@@ -124,5 +152,13 @@ const styles = StyleSheet.create({
   navInfo: { flex: 1, marginRight: 16 },
   navTitle: { fontSize: 18, fontWeight: '700', color: '#fff', marginBottom: 4 },
   navSubtitle: { fontSize: 13, color: 'rgba(255,255,255,0.4)' },
-  navIcon: { width: 56, height: 56, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.05)', justifyContent: 'center', alignItems: 'center' }
+  navIcon: { width: 56, height: 56, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.05)', justifyContent: 'center', alignItems: 'center' },
+  alertsHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 32, marginBottom: 16 },
+  sectionTitle: { fontSize: 18, fontWeight: '700', color: '#fff' },
+  seeAllText: { fontSize: 13, color: '#4CAF50', fontWeight: '600' },
+  alertItem: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.03)', padding: 16, borderRadius: 20, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  alertIcon: { width: 40, height: 40, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginRight: 16 },
+  alertContent: { flex: 1 },
+  alertTitle: { fontSize: 15, fontWeight: '600', color: '#fff', marginBottom: 2 },
+  alertTime: { fontSize: 12, color: 'rgba(255,255,255,0.3)' },
 });

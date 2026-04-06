@@ -11,10 +11,10 @@ export default function ParcelListScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { parcels, isLoading } = useParcels();
-  const { profile } = useAuth();
+  const { user, profile } = useAuth();
 
   const filteredParcels = profile?.role === 'landowner' 
-    ? parcels.filter(p => p.ownerId === profile.uid) // In reality, we'd use UID, but for demo we check ownerId
+    ? parcels.filter(p => p.ownerId === user?.uid)
     : parcels;
 
   const renderParcelCard = ({ item }: { item: Parcel }) => (
@@ -57,7 +57,7 @@ export default function ParcelListScreen() {
       </View>
 
       <FlatList
-        data={parcels}
+        data={filteredParcels}
         renderItem={renderParcelCard}
         keyExtractor={item => item.id}
         contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 100 }]}

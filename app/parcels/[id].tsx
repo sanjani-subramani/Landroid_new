@@ -115,7 +115,13 @@ export default function ParcelDetailScreen() {
         </View>
 
         {/* Soil Analytics Detail */}
-        <Text style={styles.sectionTitle}>Geo-Analytics Summary</Text>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle}>Geo-Analytics Summary</Text>
+          <TouchableOpacity onPress={() => router.push({ pathname: '/parcels/insights', params: { id: parcel.id } })}>
+            <Text style={styles.textButton}>View Deep Insights</Text>
+          </TouchableOpacity>
+        </View>
+
         <View style={styles.analyticsCard}>
            <View style={styles.analyticsItem}>
               <View>
@@ -129,17 +135,27 @@ export default function ParcelDetailScreen() {
            
            <View style={styles.analyticsItem}>
               <View>
-                 <Text style={styles.analyticsLabel}>Land Classification</Text>
-                 <Text style={styles.analyticsDesc}>Based on local GIS boundary</Text>
+                 <Text style={styles.analyticsLabel}>AI Health Score</Text>
+                 <Text style={styles.analyticsDesc}>Based on soil carbon & vegetation</Text>
               </View>
-              <Text style={styles.analyticsValue}>Agricultural</Text>
+              <Text style={[styles.analyticsValue, { color: parcel.status === 'healthy' ? '#4CAF50' : '#FFC107' }]}>
+                {parcel.status === 'healthy' ? '88/100' : '42/100'}
+              </Text>
            </View>
         </View>
 
         {/* Action Button for Landowners */}
+        <TouchableOpacity 
+          style={styles.primaryButton}
+          onPress={() => router.push({ pathname: '/parcels/insights', params: { id: parcel.id } })}
+        >
+           <Text style={styles.primaryButtonText}>AI Market Valuation</Text>
+           <Ionicons name="sparkles-outline" size={18} color="#000" />
+        </TouchableOpacity>
+
         <TouchableOpacity style={styles.reportButton}>
-           <Text style={styles.reportButtonText}>Generate PDF Report</Text>
-           <Ionicons name="document-text-outline" size={18} color="#000" />
+           <Text style={styles.reportButtonText}>Download Digital Deed</Text>
+           <Ionicons name="document-text-outline" size={18} color="rgba(255,255,255,0.6)" />
         </TouchableOpacity>
 
       </ScrollView>
@@ -170,7 +186,24 @@ const styles = StyleSheet.create({
   analyticsValue: { fontSize: 16, fontWeight: '700', color: '#4CAF50' },
   divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginVertical: 16 },
   reportButton: { backgroundColor: '#fff', height: 56, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 10 },
-  reportButtonText: { color: '#000', fontWeight: '700', fontSize: 16 },
-  backButton: { padding: 12, backgroundColor: '#4CAF50', borderRadius: 8 },
+  reportButtonText: { color: 'rgba(255,255,255,0.6)', fontWeight: '600', fontSize: 14 },
+  sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  textButton: { color: '#4CAF50', fontSize: 13, fontWeight: '700' },
+  primaryButton: { 
+    backgroundColor: '#fff', 
+    height: 64, 
+    borderRadius: 24, 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    gap: 12, 
+    marginBottom: 16,
+    shadowColor: '#fff',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+  },
+  primaryButtonText: { color: '#000', fontWeight: '800', fontSize: 18 },
+  backButton: { padding: 12, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12 },
   backText: { color: '#fff', fontWeight: 'bold' }
 });
