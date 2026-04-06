@@ -125,3 +125,30 @@ export const subscribeToParcels = (
     console.error('[Firestore] subscribeToParcels error:', err);
   });
 };
+
+export const updateParcelInFirestore = async (
+  parcelId: string,
+  updates: Partial<Omit<ParcelData, 'id'>>
+): Promise<void> => {
+  try {
+    const ref = doc(db, 'parcels', parcelId);
+    const sanitized: Record<string, any> = {
+      ...updates,
+      lastUpdated: serverTimestamp(),
+    };
+    // Serialize boundary if present
+    if (updates.boundary !== undefined) {
+      sanitized.boundary = JSON.stringify(updates.boundary);
+    }
+    // Sanitize null ownerId
+    if ('ownerId' in updates) {
+      sanitized.ownerId = updates.ownerId ?? '';
+    }
+    console.log('[Firestore] Updating parcel:', parcelId, Object.keys(sanitized));
+    await updateDoc(ref, sanitized);
+    console.log('[Firestore] Parcel updated:', parcelId);
+  } catch (e: any) {
+    console.error('[Firestore] updateParcelInFirestore error:', e?.message ?? e);
+    throw e;
+  }
+};

@@ -11,6 +11,7 @@ import { fetchRainfallMean } from '../../services/rainfall';
 import { computeLandHealthScore, KALLAPURAM_BASELINE, HealthResult } from '../../services/healthScore';
 import { calculateCentroid, convertBoundaryToWGS84, calculateAreaSqM, sqMToAcres, Point } from '../../utils/geo';
 import { useParcels } from '../../context/ParcelContext';
+import { useAuth } from '../../context/AuthContext';
 
 // ─── Sub-component: Score Gauge ──────────────────────────────────────────────
 function ScoreGauge({ score, color }: { score: number; color: string }) {
@@ -72,6 +73,8 @@ export default function ParcelDetailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { getParcelById } = useParcels();
+  const { user, profile } = useAuth();
+  const isConsultant = profile?.role === 'consultant';
 
   const [parcel, setParcel] = useState<any>(null);
   const [boundary, setBoundary] = useState<any>(null);
@@ -102,7 +105,7 @@ export default function ParcelDetailScreen() {
           // Fetch soil + rainfall, then compute health score
           Promise.all([
             fetchSoilGridsData(computedCentroid),
-            fetchRainfallMean(computedCentroid.lat, computedCentroid.lon),
+            fetchRainfallMean(computedCentroid.lat, computedCentroid.lng),
           ]).then(([soilRes, rainfallMean]) => {
             setSoilData(soilRes);
 
@@ -170,9 +173,18 @@ export default function ParcelDetailScreen() {
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{parcel.name}</Text>
-        <TouchableOpacity style={styles.iconButton}>
-          <Ionicons name="share-social-outline" size={24} color="#fff" />
-        </TouchableOpacity>
+        {isConsultant ? (
+          <TouchableOpacity
+            style={[styles.iconButton, { backgroundColor: 'rgba(76,175,80,0.15)' }]}
+            onPress={() => router.push({ pathname: '/parcels/edit' as any, params: { id: parcel.id } })}
+          >
+            <Ionicons name="create-outline" size={22} color="#4CAF50" />
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity style={styles.iconButton}>
+            <Ionicons name="share-social-outline" size={24} color="#fff" />
+          </TouchableOpacity>
+        )}
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
@@ -252,6 +264,22 @@ export default function ParcelDetailScreen() {
         )}
 
         {/* Actions */}
+        {isConsultant && (
+          <TouchableOpacity
+            style={styles.editBanner}
+            onPress={() => router.push({ pathname: '/parcels/edit' as any, params: { id: parcel.id } })}
+          >
+            <View style={styles.editBannerIcon}>
+              <Ionicons name="create-outline" size={20} color="#4CAF50" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.editBannerTitle}>Edit This Parcel</Text>
+              <Text style={styles.editBannerDesc}>Update name, area, owner, status or boundary</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.3)" />
+          </TouchableOpacity>
+        )}
+
         <TouchableOpacity
           style={styles.primaryButton}
           onPress={() => router.push({ pathname: '/parcels/insights', params: { id: parcel.id } })}
@@ -303,4 +331,8 @@ const styles = StyleSheet.create({
   reportButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   backButton:       { padding: 12, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12 },
   backText:         { color: '#fff', fontWeight: 'bold' },
+  editBanner:       { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(76,175,80,0.06)', borderRadius: 22, padding: 18, marginBottom: 14, borderWidth: 1, borderColor: 'rgba(76,175,80,0.2)', gap: 12 },
+  editBannerIcon:   { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(76,175,80,0.12)', justifyContent: 'center', alignItems: 'center' },
+  editBannerTitle:  { fontSize: 15, fontWeight: '700', color: '#fff', marginBottom: 2 },
+  editBannerDesc:   { fontSize: 12, color: 'rgba(255,255,255,0.4)' },
 });
