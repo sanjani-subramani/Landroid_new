@@ -13,11 +13,17 @@ const { width } = Dimensions.get('window');
 export default function Dashboard() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { profile, logout } = useAuth();
+  const { user, profile, logout } = useAuth();
   const { parcels } = useParcels();
 
-  const totalArea = parcels.reduce((acc, p) => acc + p.area, 0);
-  const atRiskCount = parcels.filter(p => p.status === 'at-risk').length;
+  // Scope stats to the current landowner's parcels; consultants see all
+  const normalize = (id: string | null | undefined) => id ? id.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() : '';
+  const visibleParcels = profile?.role === 'landowner'
+    ? parcels.filter(p => normalize(p.ownerId) === normalize(user?.uid))
+    : parcels;
+
+  const totalArea = visibleParcels.reduce((acc, p) => acc + p.area, 0);
+  const atRiskCount = visibleParcels.filter(p => p.status === 'at-risk').length;
 
   return (
     <View style={styles.container}>
@@ -48,7 +54,7 @@ export default function Dashboard() {
         {/* Stats Grid */}
         <View style={styles.statsGrid}>
            <BlurView intensity={20} tint="dark" style={styles.statBox}>
-              <Text style={styles.statVal}>{parcels.length}</Text>
+              <Text style={styles.statVal}>{visibleParcels.length}</Text>
               <Text style={styles.statLab}>Parcels</Text>
            </BlurView>
            <BlurView intensity={20} tint="dark" style={styles.statBox}>
