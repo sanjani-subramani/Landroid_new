@@ -11,7 +11,8 @@ export const fetchSoilGridsData = async (centroid: Point) => {
     
     return response.data;
   } catch (error: any) {
-    console.error("Error fetching SoilGrids data:", error.message);
+    // SoilGrids frequently returns 503 — we have a fallback, so only warn, not error
+    console.warn(`[SoilGrids] Unavailable (${error?.response?.status ?? error?.message}) — using mock fallback`);
     
     // 503 Fallback: Return realistic mock data for the demo
     console.log("USING SOILGRIDS MOCK FALLBACK (Server is down)");
