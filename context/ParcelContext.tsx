@@ -7,6 +7,7 @@ import {
   seedInitialParcels,
   ParcelData,
 } from '../services/firestore';
+import { DEMO_BOUNDARY_FEATURE } from '../constants/demoBoundary';
 
 export interface Parcel {
   id: string;
@@ -36,7 +37,7 @@ const SEED_PARCELS: ParcelData[] = [
     id: 'parcel-001',
     name: 'Kallapuram Actual',
     ownerId: 'demo-+2222222222',
-    boundary: require('../data/Boundary.json').features[0],
+    boundary: DEMO_BOUNDARY_FEATURE,
     area: 4.2,
     status: 'healthy',
     lastUpdated: new Date().toISOString(),

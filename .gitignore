@@ -39,6 +39,17 @@ yarn-error.*
 
 app-example
 
+# Data folder — block everything (TIF files are GBs, notebooks are large)
+# Boundary data is inlined in constants/demoBoundary.ts instead
+data/
+
+# docs folder
+docs/
+.vscode/*
+
+# Optional: lock OS junk more strictly
+Thumbs.db
+
 # generated native folders
 /ios
 /android
@@ -54,13 +65,4 @@ app-example
 coverage/
 
 # Expo shared state (sometimes created)
-.expo-shared/
-
-# VS Code (team-friendly option)
-.vscode/*
-
-# Optional: lock OS junk more strictly
-Thumbs.db
-
-data/
 docs/

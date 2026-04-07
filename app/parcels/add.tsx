@@ -6,8 +6,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useParcels } from '../../context/ParcelContext';
 
+import { DEMO_BOUNDARY_FEATURE } from '../../constants/demoBoundary';
+
 // Using the same boundary for simulation purposes in the demo
-const demoBoundary = require('../../data/Boundary.json').features[0];
+const demoBoundary = DEMO_BOUNDARY_FEATURE;
 
 export default function AddParcelScreen() {
   const router = useRouter();
