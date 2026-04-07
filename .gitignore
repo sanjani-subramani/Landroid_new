@@ -62,3 +62,5 @@ coverage/
 # Optional: lock OS junk more strictly
 Thumbs.db
 
+data/
+docs/
