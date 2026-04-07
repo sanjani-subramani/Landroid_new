@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Animated } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Animated, Image } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -244,6 +244,16 @@ export default function ParcelDetailScreen() {
                 <ComponentBar label="Rainfall" value={hr.components.rainfallScore} icon="rainy-outline" />
                 <ComponentBar label="Soil"     value={hr.components.soilScore}     icon="earth-outline" />
               </View>
+
+              <View style={styles.divider} />
+
+              {/* Vegetation Indices Graph */}
+              <Text style={styles.cardSubtitle}>Vegetation Performance Trend</Text>
+              <Image 
+                source={require('../../assets/images/vegetation_indices.jpeg')} 
+                style={styles.graphImage} 
+                resizeMode="contain"
+              />
             </View>
 
             {/* Recommendations */}
@@ -335,4 +345,5 @@ const styles = StyleSheet.create({
   editBannerIcon:   { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(76,175,80,0.12)', justifyContent: 'center', alignItems: 'center' },
   editBannerTitle:  { fontSize: 15, fontWeight: '700', color: '#fff', marginBottom: 2 },
   editBannerDesc:   { fontSize: 12, color: 'rgba(255,255,255,0.4)' },
+  graphImage:       { width: '100%', height: 220, marginTop: 12, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.02)' },
 });

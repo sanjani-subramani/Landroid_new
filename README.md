@@ -2,7 +2,7 @@
 
 **Empowering Landowners with Real-Time Agriculture Intelligence.**
 
-Landroid is a high-performance mobile ecosystem designed to bridge the gap between raw geospatial data and actionable agricultural insights. By combining **React Native**, **FastAPI**, and **Sentinel-2 Satellite Intelligence**, Landroid provides landowners with an immersive dashboard for parcel management, crop health monitoring, and precision vision analysis.
+Landroid is a high-performance mobile ecosystem designed to bridge the gap between raw geospatial data and actionable agricultural insights. Built with **React Native** and **Google Firebase**, Landroid provides landowners with an immersive dashboard for parcel management, crop health monitoring, and precision land diagnostics using live satellite telemetry.
 
 ---
 
@@ -21,47 +21,41 @@ Seamlessly digitize land boundaries. Landroid uses GeoJSON-based mapping to trac
 *   **Cloud Sync**: Powered by Google Firebase for real-time multi-device synchronization.
 *   **[INSERT PHOTO: Parcel List and Map View]**
 
-### 2. AI Land Health Insights (Module 1)
-Using the **Sentinel-2 L2A** satellite constellation, Landroid calculates a weighted **Land Health Score (0–100)** by analyzing:
-*   **NDVI**: Normalized Difference Vegetation Index.
-*   **EVI**: Enhanced Vegetation Index for high-biomass areas.
-*   **Stability**: Multi-factor analysis of environmental variables.
+### 2. AI Land Health Diagnostics (Module 1)
+Integrates live environmental telemetry to calculate a weighted **Land Health Score (0–100)**:
+*   **Satellite Telemetry**: Real-time vegetative indices.
+*   **Soil Intelligence**: Live SoilGrids data integration (pH, Organic Carbon).
+*   **Weather Dynamics**: Historical rainfall and precipitation analysis via Open-Meteo.
 *   **[INSERT PHOTO: Land Health Score Dashboard]**
 
-### 3. Plant Health Heatmaps (Module 2)
-Visualize health distribution across your land. High-resolution heatmaps categorize land into **Bare**, **Sparse**, **Healthy**, and **Dense** zones.
+### 3. Plant Health & Zone Mapping (Module 2)
+Visualize health distribution across your land. High-performance UI components categorize land into **Bare**, **Sparse**, **Healthy**, and **Dense** zones.
 *   **[INSERT PHOTO: NDVI Heatmap Overlay]**
 
-### 4. Historical Vegetation Trends (Module 3)
-Track your land's progress over years. Landroid analyzes historical imagery (2022–2024) to identify degradation or improvement patterns.
-*   **[INSERT PHOTO: 24-Month NDVI Trend Graph]**
+### 4. Historical Vegetation Analysis (Module 3)
+Track your land's progress over time. Landroid analyzes multi-year vegetative data to identify long-term degradation or improvement patterns.
+*   **[INSERT PHOTO: Vegetation Trend Graph]**
 
-### 5. Tree Canopy Vision (Module 4)
-Advanced computer vision for high-resolution drone orthomosaics.
-*   **Automated Tree Counting**: OpenCV-powered blob detection.
-*   **Canopy Density**: Trees-per-acre metrics for forestry and orchard management.
+### 5. Precision Canopy Counting (Module 4)
+Advanced Computer Vision implementation for high-resolution drone orthomosaics.
+*   **Automated Canopy Detection**: Identifies tree crowns and spacing.
+*   **Density Metrics**: Trees-per-acre analysis for forestry management.
 *   **[INSERT PHOTO: Tree Detection Overlay on Orthomosaic]**
 
 ---
 
 ## 🛠️ Technology Stack
 
-### **Frontend**
+### **Frontend & Core**
 *   **Framework**: [React Native](https://reactnative.dev/) with [Expo](https://expo.dev/)
 *   **UI Components**: Custom BlurView design, Linear Gradients, Haptic Feedback.
 *   **Navigation**: Expo Router (File-based routing).
 *   **State Management**: React Context API.
 
-### **Backend & AI**
-*   **API Engine**: [FastAPI](https://fastapi.tiangolo.com/) (Python 3.10+)
-*   **GIS Processing**: Rasterio, GeoPandas, Shapely.
-*   **Satellite Access**: Microsoft Planetary Computer (STAC API).
-*   **Computer Vision**: OpenCV (cv2), Scikit-Image.
-
-### **Cloud Infrastructure**
+### **Cloud & Data**
 *   **Database**: Google Firebase Firestore.
 *   **Authentication**: Firebase Phone/OTP Auth.
-*   **Hosting**: EAS (Expo Application Services).
+*   **GIS Data**: Open-Meteo API, ISRIC SoilGrids v2.0.
 
 ---
 
@@ -69,10 +63,9 @@ Advanced computer vision for high-resolution drone orthomosaics.
 
 ### 1. Prerequisites
 *   Node.js (v18+)
-*   Python 3.10+
 *   Expo Go app on iOS/Android
 
-### 2. Mobile App Setup
+### 2. Installation
 ```bash
 # Clone the repository
 git clone https://github.com/yourusername/landroid.git
@@ -84,30 +77,17 @@ npm install
 npx expo start
 ```
 
-### 3. AI Companion API Setup
-The backend handles heavy geospatial logic that cannot run on mobile devices.
-```bash
-# Navigate to backend
-cd backend
-
-# Install GIS libraries
-pip install -r requirements.txt
-
-# Start the Python API
-python main.py
-```
-
 ---
 
 ## 🏗️ System Architecture
 
 ```mermaid
 graph TD
-    A[Mobile App - React Native] -->|REST API| B[FastAPI Backend - Python]
-    B -->|STAC Query| C[Planetary Computer - Sentinel-2]
-    B -->|Local TIF| D[Drone Orthomosaic Analysis]
-    A -->|Live Sync| E[Firebase Firestore]
-    A -->|Phone Auth| F[Firebase Auth]
+    A[Mobile App - React Native] -->|Live Sync| B[Firebase Firestore]
+    A -->|Phone Auth| C[Firebase Auth]
+    A -->|REST JSON| D[Open-Meteo Weather API]
+    A -->|REST JSON| E[SoilGrids API]
+    A -->|Logic Engine| F[AI Analysis Service]
 ```
 
 ---
